@@ -49,6 +49,8 @@ meson_options=(
   -Dgst-plugins-bad:unixfd=disabled -Dgst-plugins-bad:uvcgadget=disabled
   -Dgst-plugins-bad:v4l2codecs=disabled -Dgst-plugins-bad:vmnc=disabled
   -Dgst-plugins-bad:webp=disabled
+  # x264 and x265 are GPL and unlicensed H.264/H.265 encoders; the Android build disables them too
+  -Dgst-plugins-ugly:x264=disabled -Dgst-plugins-bad:x265=disabled
 )
 
 echo "--- fetch GStreamer ${version}"
