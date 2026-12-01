@@ -82,6 +82,8 @@ class Recipe(custom.GStreamer):
                      'wic': 'disabled',
                      'win32ipc': 'disabled',
                      'wildmidi': 'disabled',
+                     # Vivi: x265 is GPL; disabled to keep the shipped SDK GPL-free
+                     'x265': 'disabled',
                     }
     deps = ['gstreamer-1.0', 'gst-plugins-base-1.0', 'bzip2', 'libass',
             'zlib', 'openh264', 'opus', 'librtmp', 'libxml2',
@@ -521,7 +523,7 @@ class Recipe(custom.GStreamer):
         self.enable_plugin('rsvg', 'codecs', variant='rust', dep='librsvg')
         self.enable_plugin('svtav1', 'codecs', dep='svt-av1')
 
-        self.enable_plugin('x265', 'codecs_gpl_restricted', dep='x265')
+        # Vivi: x265 (GPL) intentionally disabled; do not enable it.
 
         if not Platform.is_mobile(self.config.target_platform):
             # These need plugins

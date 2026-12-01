@@ -65,12 +65,22 @@ check dome-os-parity parity
 required_plugins() {
   local bad=0 p
   for p in coreelements playback typefindfunctions app soup hls adaptivedemux2 rtsp rtp rtpmanager mpegtsdemux isomp4 \
-           libav opus pango cairo png imagefreeze videoconvertscale videoparsersbad pulseaudio webrtc srtp dtls x264; do
+           libav opus pango cairo png imagefreeze videoconvertscale videoparsersbad pulseaudio webrtc srtp dtls; do
     [[ -f "${plugins}/libgst${p}.so" ]] || { echo "  missing plugin: ${p}"; bad=1; }
   done
   return "${bad}"
 }
 check required-plugins required_plugins
+
+# Plugins that must not ship: x264 and x265 are GPL and unlicensed H.264/H.265 encoders
+forbidden_plugins() {
+  local bad=0 p
+  for p in x264 x265; do
+    [[ ! -e "${plugins}/libgst${p}.so" ]] || { echo "  forbidden plugin: ${p}"; bad=1; }
+  done
+  return "${bad}"
+}
+check forbidden-plugins forbidden_plugins
 
 # The -devel tarball is usable for building the vivi-box addon against /usr/local
 devel_usable() {

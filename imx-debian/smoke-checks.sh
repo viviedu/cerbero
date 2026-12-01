@@ -73,8 +73,11 @@ done
 check required-elements [ "$req_ok" -eq 0 ]
 # Video pipeline runs: raw buffers flow through videoconvert
 check videotest gst-launch-1.0 -q videotestsrc num-buffers=30 ! videoconvert ! fakesink
-# H.264 round-trip through x264 and Debian's ffmpeg
-check h264 gst-launch-1.0 -q videotestsrc num-buffers=30 ! x264enc ! h264parse ! avdec_h264 ! fakesink
+# x264 and x265 (GPL, unlicensed H.264/H.265 encoders) must not ship
+no_x264enc() { ! gst-inspect-1.0 --exists x264enc 2>/dev/null; }
+check no-x264enc no_x264enc
+no_x265enc() { ! gst-inspect-1.0 --exists x265enc 2>/dev/null; }
+check no-x265enc no_x265enc
 # Audio pipeline runs: opus encode and decode round-trip
 check audio-opus gst-launch-1.0 -q audiotestsrc num-buffers=100 ! opusenc ! opusdec ! fakesink
 # Vivi patch 0002: textoverlay accepts shaded-background on a BGRA stream

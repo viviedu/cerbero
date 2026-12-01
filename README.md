@@ -389,7 +389,7 @@ This fork builds the GStreamer libraries for two Vivi platforms from one branch.
 | Vivi patches | base/good/bad patches in `recipes/` | the same files, plus the three under `recipes/gst-plugins-base-1.0/imx/` |
 | Dependencies | all bundled | none bundled: every library other than GStreamer comes from dome-os at the version dome-os ships |
 | Install prefix | relocatable SDK | `/usr/local`, libraries in `lib/arm-linux-gnueabihf` |
-| Disabled on purpose | debug symbols (`nodebug`), x264 (GPL) | GL, X11, ALSA, V4L2, rust, python; see the option list in `build.sh` |
+| Disabled on purpose | debug symbols (`nodebug`), x264 and x265 (GPL) | x264 and x265 (GPL), GL, X11, ALSA, V4L2, rust, python; see the option list in `build.sh` |
 
 ## How the i.MX build gets dome-os's library versions
 
