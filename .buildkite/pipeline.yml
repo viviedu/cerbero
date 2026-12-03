@@ -15,13 +15,25 @@ steps:
     plugins:
       - docker-compose#v5.17.0:
           config: .buildkite/docker-compose.buildkite.yml
-          build: linux-build
-          cache-from: linux-package:${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build
-          push: linux-package:${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build
-          run: linux-package
+          bake: true
+          build:
+            - linux-build
+          build-labels:
+            - vivi.commit=${BUILDKITE_COMMIT}
+          builder:
+            create: true
+            driver: docker-container
+            name: ci-builder
+            use: true
+          cache-from:
+            - linux-build:type=registry,ref=${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build-${BUILDKITE_BRANCH}-cache
+            - linux-build:type=registry,ref=${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build-vivi-1.26.1-mac-linux-cache
+          cache-to:
+            - linux-build:type=registry,mode=max,compression=zstd,ref=${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build-${BUILDKITE_BRANCH}-cache
+          progress: plain
+          run: linux-build
           volumes:
             - ./artifacts:/workspace/artifacts
       - artifacts#v1.11.0:
           upload:
             - artifacts/gstreamer-1.0-linux-*.tar.xz
-

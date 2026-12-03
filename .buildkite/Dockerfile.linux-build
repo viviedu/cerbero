@@ -21,8 +21,16 @@ RUN apt-get update && \
         && \
     apt-get clean
 
-COPY . ./
+# Ordered from least to most often changed, so a recipe edit reuses the layers above it.
+# The system packages come from cerbero/bootstrap/linux.py, including libva-dev.
+COPY cerbero-uninstalled ./
+COPY cerbero ./cerbero
+COPY config ./config
+RUN ./cerbero-uninstalled bootstrap -y --build-tools=no
 
-RUN ./cerbero-uninstalled bootstrap -y
+COPY data ./data
+COPY packages ./packages
+COPY recipes ./recipes
+RUN ./cerbero-uninstalled bootstrap -y --system=no --toolchains=no
 
 RUN ./cerbero-uninstalled package --only-build-deps gstreamer-1.0

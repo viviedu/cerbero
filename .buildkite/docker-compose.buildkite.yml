@@ -1,9 +1,6 @@
 services:
-  linux-bootstrap:
+  linux-build:
+    image: ${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build-${BUILDKITE_COMMIT}
     build:
       context: ..
-      dockerfile: .buildkite/Dockerfile.linux-bootstrap
-  linux-package:
-    build:
-      context: ..
-      dockerfile: .buildkite/Dockerfile.linux-package
+      dockerfile: .buildkite/Dockerfile.linux-build

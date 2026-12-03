@@ -141,8 +141,9 @@ class Source(object):
             cpu_bound=False,
             logfile=logfile,
         )
-        os.makedirs(os.path.join(self.config_src_dir, '.cargo'))
-        with open(os.path.join(self.config_src_dir, '.cargo', 'config.toml'), 'w') as f:
+        # Upstream gst-plugins-rs ships its own .cargo/config.toml, so append to it
+        os.makedirs(os.path.join(self.config_src_dir, '.cargo'), exist_ok=True)
+        with open(os.path.join(self.config_src_dir, '.cargo', 'config.toml'), 'a') as f:
             f.write(ct)
         m.log('Created cargo vendor config.toml', logfile=logfile)
 
@@ -508,10 +509,10 @@ class GitCache(Source):
             url = self.replace_name_and_version(self.remotes['origin'])
             o = urllib.parse.urlparse(url)
             if o.scheme in ('http', 'git'):
-                raise FatalError('git remote origin URL {!r} must use HTTPS not {!r}' ''.format(url, o.scheme))
+                raise FatalError('git remote origin URL {!r} must use HTTPS not {!r}'.format(url, o.scheme))
             if o.scheme in ('file', 'ssh'):
                 m.warning(
-                    'git remote origin URL {!r} uses {!r}, please only use this ' 'for testing'.format(url, o.scheme)
+                    'git remote origin URL {!r} uses {!r}, please only use this for testing'.format(url, o.scheme)
                 )
             self.remotes['origin'] = url
         else:

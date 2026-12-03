@@ -1,0 +1,13 @@
+*
+
+# What a Linux build reads. Everything else, including .git and .buildkite,
+# stays out of the build context so that touching it does not invalidate a layer.
+!cerbero-uninstalled
+!cerbero
+!config
+!data
+!packages
+!recipes
+
+**/__pycache__
+**/*.py[co]
