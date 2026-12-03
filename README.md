@@ -297,6 +297,13 @@ For VA-API, the [variant to enable](#enabling-optional-features-with-variants)
 is `vaapi` which will build the gstreamer-vaapi plugins with all
 options enabled if possible.
 
+On Linux, the `va` plugin (`libgstva.a`) and the `libgstva-1.0` library
+(`libgstva-1.0.a`) are always built and need no variant. The build needs the
+`libva` and `libva-drm` development packages from the system (`libva-dev`,
+which provides `libva` and `libva-drm`). At runtime the target needs `libva2`,
+`libva-drm2` and a GPU driver that can encode HEVC, such as `intel-media-va-driver`
+or `mesa-va-drivers`.
+
 ### Nvidia Hardware Codecs
 
 Since 1.17.1, the `nvcodec` plugin does not need access to the Nvidia Video SDK

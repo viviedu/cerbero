@@ -508,7 +508,18 @@ class Recipe(custom.GStreamer):
         # Enable hardware codecs if variants are enabled since they have
         # external dependencies such as SDKs.
         self.enable_plugin('msdk', 'codecs', 'intelmsdk')
-        self.enable_plugin('va', 'codecs', 'vaapi')
+
+        if self.config.target_platform == Platform.LINUX:
+            # Needs libva and libva-drm from the system. A GPU driver that can
+            # encode HEVC is only needed at runtime.
+            self.enable_plugin('va', 'codecs')
+            self.files_libs += ['libgstva-1.0']
+            self.files_plugins_devel += [
+                'include/gstreamer-1.0/gst/va',
+                '%(libdir)s/pkgconfig/gstreamer-va-1.0.pc',
+            ]
+        else:
+            self.enable_plugin('va', 'codecs', 'vaapi')
 
         self.enable_plugin('rsvg', 'codecs', variant='rust', dep='librsvg')
         self.enable_plugin('svtav1', 'codecs', dep='svt-av1')
