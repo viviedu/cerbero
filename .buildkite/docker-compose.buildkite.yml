@@ -1,0 +1,9 @@
+services:
+  linux-bootstrap:
+    build:
+      context: ..
+      dockerfile: .buildkite/Dockerfile.linux-bootstrap
+  linux-package:
+    build:
+      context: ..
+      dockerfile: .buildkite/Dockerfile.linux-package

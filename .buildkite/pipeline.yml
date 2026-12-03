@@ -1,0 +1,19 @@
+steps:
+  - input: ":construction: Build"
+    key: build_input
+    fields:
+      - select: Bootstrap Linux
+        key: bootstrap
+        hint: "Builds the bootstrap image, which compiles every dependency and takes hours. Say Yes on the first run and whenever the system packages or dependency recipes change. Otherwise say No."
+        default: "true"
+        options:
+          - label: "Yes"
+            value: "true"
+          - label: "No"
+            value: "false"
+
+  - label: ":pipeline: Build"
+    depends_on: build_input
+    agents:
+      queue: v6
+    command: ".buildkite/pipeline-build.sh | buildkite-agent pipeline upload"
