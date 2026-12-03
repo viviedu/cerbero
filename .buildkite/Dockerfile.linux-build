@@ -23,8 +23,6 @@ RUN apt-get update && \
 
 COPY . ./
 
-# Installs the system -dev packages from cerbero/bootstrap/linux.py, including
-# libva-dev for the va plugin and libgstva-1.0, then builds the build tools.
 RUN ./cerbero-uninstalled bootstrap -y
 
 RUN ./cerbero-uninstalled package --only-build-deps gstreamer-1.0

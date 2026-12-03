@@ -1,19 +1,27 @@
+env:
+  BUILDKITE_ARTIFACT_UPLOAD_DESTINATION: s3://vivi-buildkite-artifacts/${BUILDKITE_BUILD_ID}
+  BUILDKITE_S3_DEFAULT_REGION: ap-southeast-2
+
 steps:
   - input: ":construction: Build"
     key: build_input
-    fields:
-      - select: Bootstrap Linux
-        key: bootstrap
-        hint: "Builds the bootstrap image, which compiles every dependency and takes hours. Say Yes on the first run and whenever the system packages or dependency recipes change. Otherwise say No."
-        default: "true"
-        options:
-          - label: "Yes"
-            value: "true"
-          - label: "No"
-            value: "false"
 
-  - label: ":pipeline: Build"
+  - label: ":linux: Linux package"
     depends_on: build_input
+    key: build
     agents:
-      queue: v6
-    command: ".buildkite/pipeline-build.sh | buildkite-agent pipeline upload"
+      queue: thicc
+    command: .buildkite/scripts/package-linux.sh
+    plugins:
+      - docker-compose#v5.17.0:
+          config: .buildkite/docker-compose.buildkite.yml
+          build: linux-build
+          cache-from: linux-package:${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build
+          push: linux-package:${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build
+          run: linux-package
+          volumes:
+            - ./artifacts:/workspace/artifacts
+      - artifacts#v1.11.0:
+          upload:
+            - artifacts/gstreamer-1.0-linux-*.tar.xz
+
