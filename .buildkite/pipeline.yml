@@ -11,7 +11,7 @@ steps:
     key: build
     agents:
       queue: thicc
-    command: .buildkite/scripts/package-linux.sh
+    command: /scripts/package-linux.sh
     plugins:
       - docker-compose#v5.17.0:
           config: .buildkite/docker-compose.buildkite.yml
