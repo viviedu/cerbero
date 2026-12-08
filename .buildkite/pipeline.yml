@@ -39,7 +39,7 @@ steps:
             - artifacts/gstreamer-1.0-linux-*.tar.xz
 
   - label: ":s3: Upload Linux package"
-    if: build.branch == "vivi-1.26.1-mac-linux"
+    # if: build.branch == "vivi-1.26.1-mac-linux"
     depends_on: build
     agents:
       queue: v6

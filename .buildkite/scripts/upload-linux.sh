@@ -16,5 +16,5 @@ buildkite-agent artifact download 'artifacts/gstreamer-1.0-linux-*.tar.xz' .
 
 echo "--- :s3: Upload to ${dest}"
 for f in artifacts/gstreamer-1.0-linux-*.tar.xz; do
-  aws s3 cp --no-progress "$f" "${dest}"
+  aws s3 cp --no-progress --acl public-read "$f" "${dest}"
 done
