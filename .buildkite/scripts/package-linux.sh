@@ -10,7 +10,7 @@ VIVI_PATCHED_RECIPES=(
 )
 ./cerbero-uninstalled buildone "${VIVI_PATCHED_RECIPES[@]}"
 
-./cerbero-uninstalled package -t gstreamer-1.0
+./cerbero-uninstalled package -t --no-split gstreamer-1.0
 
 mkdir -p artifacts
 cp gstreamer-1.0-linux-*.tar.xz artifacts/
