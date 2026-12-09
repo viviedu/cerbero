@@ -12,14 +12,12 @@ import tempfile
 
 class Recipe(recipe.Recipe):
     name = 'gst-plugins-rs'
-    version = '0.14.0-alpha.1'
+    version = '0.14.5'
     stype = SourceType.GIT
     remotes = {'origin': 'https://gitlab.freedesktop.org/gstreamer/%(name)s.git'}
-    if GStreamer.tagged_for_release:
-        commit = f'gstreamer-{GStreamer.version}'
-    else:
-        # For 1.26 we'll track the main branch until it branches for 0.14
-        commit = 'origin/main'
+    # Upstream main moved on from 0.14 and dropped packages this recipe builds
+    # (fmp4, mp4, relationmeta, streamgrouper), so pin the 1.26 release tag.
+    commit = 'gstreamer-1.26.11'
     # Each plugin uses one or more of these licenses.
     licenses = [{
         License.Apachev2: ['LICENSE-APACHE'],
@@ -55,7 +53,6 @@ class Recipe(recipe.Recipe):
         'quinn',
         'rav1e',
         'regex',
-        'relationmeta',
         'reqwest',
         'raptorq',
         'png',
@@ -136,7 +133,6 @@ class Recipe(recipe.Recipe):
                 'quinn',
                 'rsonvif',
                 'raptorq',
-                'rsrelationmeta',
                 'reqwest',
                 'rsrtp',
                 'rsrtsp',
@@ -183,7 +179,6 @@ class Recipe(recipe.Recipe):
                       '-plugin-tracers', '-rtp', '-sdp', '-utils', '-video', '-webrtc')
         for each in components:
             self.cargo_features.append(f'gst{each}/v1_22')
-        self.cargo_features.append('gst-plugin-webrtc/v1_22')
         self.cargo_features.append('gst-plugin-webrtc/aws')
         self.cargo_features.append('gst-plugin-webrtc/livekit')
 

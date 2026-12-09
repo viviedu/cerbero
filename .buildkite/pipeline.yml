@@ -1,0 +1,46 @@
+env:
+  BUILDKITE_ARTIFACT_UPLOAD_DESTINATION: s3://vivi-buildkite-artifacts/${BUILDKITE_BUILD_ID}
+  BUILDKITE_S3_DEFAULT_REGION: ap-southeast-2
+
+steps:
+  - input: ":construction: Build"
+    key: build_input
+
+  - label: ":linux: Linux package"
+    depends_on: build_input
+    key: build
+    agents:
+      queue: thicc
+    command: /scripts/package-linux.sh
+    plugins:
+      - docker-compose#v5.17.0:
+          config: .buildkite/docker-compose.buildkite.yml
+          bake: true
+          build:
+            - linux-build
+          build-labels:
+            - vivi.commit=${BUILDKITE_COMMIT}
+          builder:
+            create: true
+            driver: docker-container
+            name: ci-builder
+            use: true
+          cache-from:
+            - linux-build:type=registry,ref=${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build-${BUILDKITE_BRANCH}-cache
+            - linux-build:type=registry,ref=${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build-vivi-1.26.1-mac-linux-cache
+          cache-to:
+            - linux-build:type=registry,mode=max,compression=zstd,ref=${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build-${BUILDKITE_BRANCH}-cache
+          progress: plain
+          run: linux-build
+          volumes:
+            - ./artifacts:/workspace/artifacts
+      - artifacts#v1.11.0:
+          upload:
+            - artifacts/gstreamer-1.0-linux-*.tar.xz
+
+  - label: ":s3: Upload Linux package"
+    if: build.branch == "vivi-1.26.1-mac-linux"
+    depends_on: build
+    agents:
+      queue: v6
+    command: .buildkite/scripts/upload-linux.sh

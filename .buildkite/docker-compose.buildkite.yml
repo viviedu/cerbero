@@ -1,0 +1,10 @@
+services:
+  linux-build:
+    image: ${GLOBAL_DOCKER_REGISTRY}/build-cache:${BUILDKITE_PIPELINE_SLUG}-linux-build-${BUILDKITE_COMMIT}
+    build:
+      context: ..
+      dockerfile: .buildkite/Dockerfile.linux-build
+    volumes:
+      # The image has no .buildkite, so a script edit does not invalidate a layer.
+      # The checkout cannot be mounted over /workspace, which holds the built dependencies.
+      - ./scripts:/scripts:ro

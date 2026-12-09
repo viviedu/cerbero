@@ -1,0 +1,36 @@
+FROM debian:stable@sha256:a32b8984739287d78c4783b0825bdaaad187d157b16a98e0c0c5e5f2675d81fa
+
+WORKDIR /workspace
+
+ENV DEBIAN_FRONTEND noninteractive
+
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y \
+        python3 \
+        python3-distro \
+        python3-venv \
+        python3-pip \
+        python3-setuptools \
+        binutils \
+        build-essential \
+        ca-certificates \
+        curl \
+        git \
+        sudo \
+        && \
+    apt-get clean
+
+# Ordered from least to most often changed, so a recipe edit reuses the layers above it.
+# The system packages come from cerbero/bootstrap/linux.py, including libva-dev.
+COPY cerbero-uninstalled ./
+COPY cerbero ./cerbero
+COPY config ./config
+RUN ./cerbero-uninstalled bootstrap -y --build-tools=no
+
+COPY data ./data
+COPY packages ./packages
+COPY recipes ./recipes
+RUN ./cerbero-uninstalled bootstrap -y --system=no --toolchains=no
+
+RUN ./cerbero-uninstalled package --only-build-deps gstreamer-1.0
