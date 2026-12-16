@@ -22,7 +22,7 @@ RUN apt-get update && \
     apt-get clean
 
 # Ordered from least to most often changed, so a recipe edit reuses the layers above it.
-# The system packages come from cerbero/bootstrap/linux.py, including libva-dev.
+# The system packages come from cerbero/bootstrap/linux.py, including libdrm-dev.
 COPY cerbero-uninstalled ./
 COPY cerbero ./cerbero
 COPY config ./config

@@ -298,11 +298,12 @@ is `vaapi` which will build the gstreamer-vaapi plugins with all
 options enabled if possible.
 
 On Linux, the `va` plugin (`libgstva.a`) and the `libgstva-1.0` library
-(`libgstva-1.0.a`) are always built and need no variant. The build needs the
-`libva` and `libva-drm` development packages from the system (`libva-dev`,
-which provides `libva` and `libva-drm`). At runtime the target needs `libva2`,
-`libva-drm2` and a GPU driver that can encode HEVC, such as `intel-media-va-driver`
-or `mesa-va-drivers`.
+(`libgstva-1.0.a`) are always built and need no variant. They are built
+against the `libva` recipe, pinned to libva 2.13.0 (VA-API 1.13), which is the
+oldest libva supported, and the build needs only `libdrm` from the system
+(`libdrm-dev`). At runtime the target needs `libva2` and `libva-drm2` 2.13.0 or
+newer, and a GPU driver that can encode HEVC, such as `intel-media-va-driver` or
+`mesa-va-drivers`.
 
 ### Nvidia Hardware Codecs
 
