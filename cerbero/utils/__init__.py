@@ -375,7 +375,7 @@ Terminating.""",
                 distro_version = DistroVersion.OPENSUSE_42_3
             else:
                 # FIXME Fill this
-                raise FatalError("Distribution OpenSuse '%s' " 'not supported' % str(d))
+                raise FatalError("Distribution OpenSuse '%s' not supported" % str(d))
         elif d[0].strip() in ['openSUSE Tumbleweed']:
             distro = Distro.SUSE
             distro_version = DistroVersion.OPENSUSE_TUMBLEWEED
@@ -527,6 +527,22 @@ def get_wix_prefix(config):
     raise FatalError('The required packaging tool WiX 5.0 was not found')
 
 
+def debian_multiarch_triplet(arch):
+    """
+    Return the Debian multiarch triplet for a cerbero architecture, as used
+    in /usr/lib/<triplet>.
+    """
+    if arch == Architecture.ARM:
+        return 'arm-linux-gnueabi'
+    if arch == Architecture.ARM64:
+        return 'aarch64-linux-gnu'
+    if arch == Architecture.X86:
+        return 'i386-linux-gnu'
+    if Architecture.is_arm(arch):
+        return 'arm-linux-gnueabihf'
+    return '%s-linux-gnu' % arch
+
+
 def add_system_libs(config, new_env, old_env=None):
     """
     Add /usr/lib/pkgconfig to PKG_CONFIG_PATH so the system's .pc file
@@ -563,18 +579,7 @@ def add_system_libs(config, new_env, old_env=None):
     search_paths += [os.path.join(sysroot, 'usr', libdir, 'pkgconfig'), os.path.join(sysroot, 'usr/share/pkgconfig')]
 
     if config.target_distro == Distro.DEBIAN:
-        host = None
-        if arch == Architecture.ARM:
-            host = 'arm-linux-gnueabi'
-        elif arch == Architecture.ARM64:
-            host = 'aarch64-linux-gnu'
-        elif arch == Architecture.X86:
-            host = 'i386-linux-gnu'
-        elif Architecture.is_arm(arch):
-            host = 'arm-linux-gnueabihf'
-        else:
-            host = '%s-linux-gnu' % arch
-
+        host = debian_multiarch_triplet(arch)
         search_paths.append(os.path.join(sysroot, 'usr/lib/%s/pkgconfig' % host))
 
     new_env['PKG_CONFIG_PATH'] = ':'.join(search_paths)
@@ -642,7 +647,7 @@ def detect_qt5(platform, arch, is_universal):
             # require QT5_PREFIX before Qt 5.14 with android universal
             if not qt5_prefix:
                 m.warning(
-                    'Please set QT5_PREFIX if you want to build ' 'the Qt5 plugin for android-universal with Qt < 5.14'
+                    'Please set QT5_PREFIX if you want to build the Qt5 plugin for android-universal with Qt < 5.14'
                 )
                 return (None, None)
         else:
@@ -980,8 +985,7 @@ def merge_str_env(old_env, new_env, override_env=()):
             ret_env[k] = new_v
         else:
             raise FatalError(
-                "Don't know how to combine the environment "
-                "variable '%s' with values '%s' and '%s'" % (k, new_v, old_v)
+                "Don't know how to combine the environment variable '%s' with values '%s' and '%s'" % (k, new_v, old_v)
             )
     for k in old_env.keys():
         if k not in new_env:
@@ -1014,8 +1018,7 @@ def merge_env_value_env(old_env, new_env):
             ret_env[k] = new_v + old_v
         else:
             raise FatalError(
-                "Don't know how to combine the environment "
-                "variable '%s' with values '%s' and '%s'" % (k, new_v, old_v)
+                "Don't know how to combine the environment variable '%s' with values '%s' and '%s'" % (k, new_v, old_v)
             )
     # Set remaining old values
     for k in old_env.keys():

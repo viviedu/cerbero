@@ -1,4 +1,5 @@
 # -*- Mode: Python -*- vi:si:et:sw=4:sts=4:ts=4:syntax=python
+from cerbero.utils import debian_multiarch_triplet
 
 
 class Recipe(recipe.Recipe):
@@ -28,13 +29,20 @@ class Recipe(recipe.Recipe):
     files_devel = []
 
     def prepare(self):
-        if self.config.target_distro == Distro.DEBIAN:
-            # The va plugin watches this directory for driver changes, so point
-            # it at where Debian and Ubuntu install VA drivers rather than at
-            # the cerbero prefix.
-            arch = self.config.target_arch
-            if arch == Architecture.ARM64:
-                triplet = 'aarch64-linux-gnu'
-            else:
-                triplet = '%s-linux-gnu' % arch
-            self.meson_options['driverdir'] = '/usr/lib/%s/dri' % triplet
+        if self.config.target_platform != Platform.LINUX:
+            return
+        # The va plugin watches this directory for driver changes, so point it
+        # at where the distro installs VA drivers rather than at the cerbero
+        # prefix.
+        distro = self.config.target_distro
+        arch = self.config.target_arch
+        if distro == Distro.DEBIAN:
+            libdir = 'lib/%s' % debian_multiarch_triplet(arch)
+        elif distro in (Distro.REDHAT, Distro.SUSE, Distro.GENTOO) and arch in (
+            Architecture.X86_64,
+            Architecture.ARM64,
+        ):
+            libdir = 'lib64'
+        else:
+            libdir = 'lib'
+        self.meson_options['driverdir'] = '/usr/%s/dri' % libdir
