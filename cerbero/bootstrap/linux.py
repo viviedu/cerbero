@@ -115,7 +115,7 @@ class DebianBootstrapper(UnixBootstrapper):
         'ccache',
         'python3-setuptools',
         'libssl-dev',
-        'libva-dev',
+        'libdrm-dev',
     ]
 
     def __init__(self, config, offline, assume_yes):
@@ -186,7 +186,7 @@ class RedHatBootstrapper(UnixBootstrapper):
         'alsa-lib-devel',
         'perl-IPC-Cmd',
         'libatomic',
-        'libva-devel',
+        'libdrm-devel',
     ]
 
     def __init__(self, config, offline, assume_yes):
@@ -290,7 +290,7 @@ class OpenSuseBootstrapper(UnixBootstrapper):
         'git',
         'ccache',
         'openssl-devel',
-        'libva-devel',
+        'libdrm-devel',
     ]
 
     def __init__(self, config, offline, assume_yes):
@@ -328,7 +328,7 @@ class ArchBootstrapper(UnixBootstrapper):
         'alsa-lib',
         'which',
         'libpulse',
-        'libva',
+        'libdrm',
     ]
 
     def __init__(self, config, offline, assume_yes):
@@ -372,7 +372,7 @@ class GentooBootstrapper(UnixBootstrapper):
         'net-misc/wget',
         'dev-libs/openssl',
         'media-libs/alsa-lib',
-        'media-libs/libva',
+        'x11-libs/libdrm',
     ]
 
     def __init__(self, config, offline, assume_yes):

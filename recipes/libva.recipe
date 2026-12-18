@@ -1,0 +1,48 @@
+# -*- Mode: Python -*- vi:si:et:sw=4:sts=4:ts=4:syntax=python
+from cerbero.utils import debian_multiarch_triplet
+
+
+class Recipe(recipe.Recipe):
+    name = 'libva'
+    # Build against the oldest libva we support (VA-API 1.13) so the va plugin
+    # runs on any system libva from 2.13 on. Below 2.13 vah265enc cannot query
+    # the driver's HEVC features and block sizes.
+    version = '2.13.0'
+    stype = SourceType.TARBALL
+    url = 'https://github.com/intel/libva/releases/download/%(version)s/libva-%(version)s.tar.bz2'
+    tarball_checksum = 'fad383f39f36115814bd0eda1496a4cc01761643bd962635400df2d4470ad460'
+    licenses = [{License.MIT: ['COPYING']}]
+    btype = BuildType.MESON
+    # libdrm comes from the system
+    use_system_libs = True
+    # Only libva and libva-drm are needed. The X11 backend of 2.13 does not
+    # build with GCC 15 or newer.
+    meson_options = {
+        'with_x11': 'no',
+        'with_glx': 'no',
+        'with_wayland': 'no',
+        'enable_docs': 'false',
+    }
+
+    # Only linked against at build time. At runtime the system's libva.so.2 is
+    # used, so nothing from this recipe is packaged.
+    files_devel = []
+
+    def prepare(self):
+        if self.config.target_platform != Platform.LINUX:
+            return
+        # The va plugin watches this directory for driver changes, so point it
+        # at where the distro installs VA drivers rather than at the cerbero
+        # prefix.
+        distro = self.config.target_distro
+        arch = self.config.target_arch
+        if distro == Distro.DEBIAN:
+            libdir = 'lib/%s' % debian_multiarch_triplet(arch)
+        elif distro in (Distro.REDHAT, Distro.SUSE, Distro.GENTOO) and arch in (
+            Architecture.X86_64,
+            Architecture.ARM64,
+        ):
+            libdir = 'lib64'
+        else:
+            libdir = 'lib'
+        self.meson_options['driverdir'] = '/usr/%s/dri' % libdir
