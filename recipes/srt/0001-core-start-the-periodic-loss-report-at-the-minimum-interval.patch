@@ -1,0 +1,40 @@
+From: iansio <13549024+iansio@users.noreply.github.com>
+Subject: [PATCH] core: start the periodic loss report at the minimum interval
+
+A new connection sends its first periodic loss report (NAK) after 300 ms,
+whatever the round trip, so the first lost packet that is not repaired at
+the first request waits about 300 ms. Start the period at the minimum the
+congestion controller asks for (20 ms in live mode), and use that minimum
+until the first round trip has been measured.
+
+Upstream: Haivision/srt pull request 3496 fixes the same on the dev branch
+(merged 14 Dec 2026, not in a release yet). Drop this patch when the recipe
+moves to a release that has it.
+
+Used by the Multi Display room network relay (VIVI-33690, decision 16.22 B).
+---
+--- a/srtcore/core.cpp
++++ b/srtcore/core.cpp
+@@ -6098,6 +6098,12 @@
+     if (min_nak != steady_clock::duration::zero())
+         m_tdMinNakInterval = min_nak;
+ 
++    // The periodic loss report starts at the minimum interval the congestion controller asks for,
++    // not at the 300 ms the socket was created with. Otherwise the first loss that is not repaired
++    // at the first request waits 300 ms for its second request.
++    if (m_tdNAKInterval > m_tdMinNakInterval)
++        m_tdNAKInterval = m_tdMinNakInterval;
++
+     // Update timers
+     const steady_clock::time_point currtime = steady_clock::now();
+     m_tsLastRspTime.store(currtime);
+@@ -7948,7 +7954,8 @@
+         }
+ 
+         // update next NAK time, which should wait enough time for the retansmission, but not too long
+-        m_tdNAKInterval = microseconds_from(m_iSRTT + 4 * m_iRTTVar);
++        // (before the first round trip has been measured the estimate is the 100 ms placeholder: use the minimum then)
++        m_tdNAKInterval = m_bIsFirstRTTReceived ? microseconds_from(m_iSRTT + 4 * m_iRTTVar) : m_tdMinNakInterval;
+ 
+         // Fix the NAKreport period according to the congctl
+         m_tdNAKInterval =
