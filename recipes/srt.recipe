@@ -17,6 +17,11 @@ class Recipe(recipe.Recipe):
     # openssl on Linux
     use_system_libs = True
 
+    patches = [
+        # Multi Display room network (VIVI-33759): first loss report after 20 ms, not 300 ms (upstream PR 3496)
+        'srt/0001-core-start-the-periodic-loss-report-at-the-minimum-interval.patch',
+    ]
+
     files_libs = ['libsrt']
     files_devel = ['include/srt', '%(libdir)s/pkgconfig/srt.pc']
 
